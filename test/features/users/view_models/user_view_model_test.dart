@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:provider_mvvm_example/src/common/patterns/state_pattern.dart';
 import 'package:provider_mvvm_example/src/common/patterns/result_pattern.dart';
 import 'package:provider_mvvm_example/src/features/users/exceptions/user_exception.dart';
@@ -7,7 +7,14 @@ import 'package:provider_mvvm_example/src/features/users/models/user_model.dart'
 import 'package:provider_mvvm_example/src/features/users/repositories/user_repository.dart';
 import 'package:provider_mvvm_example/src/features/users/view_models/user_view_model.dart';
 
-import '../user_mocks.mocks.dart';
+import 'package:provider_mvvm_example/src/common/services/connection_service.dart';
+import 'package:provider_mvvm_example/src/common/services/http_service.dart';
+
+class MockConnectionService extends Mock implements ConnectionService {}
+class MockHttpService extends Mock implements HttpService {}
+class MockUserRepository extends Mock implements UserRepository {}
+
+
 
 void main() {
   group('UserViewModel Test', () {
@@ -23,8 +30,8 @@ void main() {
     );
 
     setUpAll(() {
-      provideDummy<UserResult>(dummySuccess);
-      provideDummy<UserResult>(dummyError);
+      registerFallbackValue(dummySuccess);
+      registerFallbackValue(dummyError);
     });
 
     setUp(() {
@@ -82,7 +89,7 @@ void main() {
       test('should emit [LoadingState, SuccessState] '
           'when repository returns SuccessResult', () async {
         // arrange
-        when(mockUserRepository.findAllUsers())
+        when(() => mockUserRepository.findAllUsers())
             .thenAnswer((_) async => SuccessResult(value: tUsers));
 
         final emittedStates = <UsersState>[];
@@ -107,7 +114,7 @@ void main() {
         expect(success.data, equals(tUsers));
         expect(success.data.first.name, equals(tUsers.first.name));
 
-        verify(mockUserRepository.findAllUsers()).called(1);
+        verify(() => mockUserRepository.findAllUsers()).called(1);
       });
 
       // -------------------------------------------------------------------------
@@ -117,7 +124,7 @@ void main() {
       test('should emit [LoadingState, ErrorState] '
           'when repository returns ErrorResult', () async {
         // arrange
-        when(mockUserRepository.findAllUsers()).thenAnswer(
+        when(() => mockUserRepository.findAllUsers()).thenAnswer(
           (_) async =>
               ErrorResult(error: UserException('Device not connected.')),
         );
@@ -151,7 +158,7 @@ void main() {
       test('should emit SuccessState with empty list '
           'when repository returns an empty SuccessResult', () async {
         // arrange
-        when(mockUserRepository.findAllUsers())
+        when(() => mockUserRepository.findAllUsers())
             .thenAnswer((_) async => SuccessResult(value: <UserModel>[]));
 
         final emittedStates = <UsersState>[];
@@ -178,7 +185,7 @@ void main() {
         'should notify listeners twice (LoadingState then final state)',
         () async {
           // arrange
-          when(mockUserRepository.findAllUsers())
+          when(() => mockUserRepository.findAllUsers())
               .thenAnswer((_) async => SuccessResult(value: tUsers));
 
           int notifyCount = 0;
@@ -202,7 +209,7 @@ void main() {
           // arrange
           UsersState? stateWhileLoading;
 
-          when(mockUserRepository.findAllUsers()).thenAnswer((_) async {
+          when(() => mockUserRepository.findAllUsers()).thenAnswer((_) async {
             // capture state synchronously during the async gap
             stateWhileLoading = viewModel.state;
             return SuccessResult(value: tUsers);
@@ -227,7 +234,7 @@ void main() {
         'should reset to LoadingState on each new getAllUsers call',
         () async {
           // arrange
-          when(mockUserRepository.findAllUsers())
+          when(() => mockUserRepository.findAllUsers())
               .thenAnswer((_) async => SuccessResult(value: tUsers));
 
           // act — first call
@@ -238,7 +245,7 @@ void main() {
           );
 
           // second call — state should go back to LoadingState first
-          when(mockUserRepository.findAllUsers()).thenAnswer(
+          when(() => mockUserRepository.findAllUsers()).thenAnswer(
             (_) async => ErrorResult(error: UserException('Server error')),
           );
 
@@ -249,7 +256,7 @@ void main() {
             viewModel.state,
             isA<ErrorState<List<UserModel>, UserException>>(),
           );
-          verify(mockUserRepository.findAllUsers()).called(2);
+          verify(() => mockUserRepository.findAllUsers()).called(2);
         },
       );
     });

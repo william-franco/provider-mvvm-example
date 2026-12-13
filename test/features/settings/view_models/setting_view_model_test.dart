@@ -1,9 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:provider_mvvm_example/src/features/settings/models/setting_model.dart';
 import 'package:provider_mvvm_example/src/features/settings/view_models/setting_view_model.dart';
 
-import '../setting_mocks.mocks.dart';
+import 'package:provider_mvvm_example/src/common/services/storage_service.dart';
+import 'package:provider_mvvm_example/src/common/services/url_launcher_service.dart';
+import 'package:provider_mvvm_example/src/features/settings/repositories/setting_repository.dart';
+
+class MockStorageService extends Mock implements StorageService {}
+class MockSettingRepository extends Mock implements SettingRepository {}
+class MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+
 
 void main() {
   group('SettingViewModel Test', () {
@@ -11,9 +19,10 @@ void main() {
     late SettingViewModel viewModel;
 
     setUpAll(() {
+      registerFallbackValue(Uri.parse('https://example.com'));
       // SettingModel não é sealed/genérico, mas provideDummy garante que
       // o mockito consiga lidar com o tipo em qualquer stub interno.
-      provideDummy<SettingModel>(SettingModel());
+      registerFallbackValue(SettingModel());
     });
 
     setUp(() {
@@ -44,7 +53,7 @@ void main() {
       test('should emit SettingModel with isDarkTheme true '
           'when repository returns isDarkTheme true', () async {
         // arrange
-        when(mockSettingRepository.readTheme())
+        when(() => mockSettingRepository.readTheme())
             .thenAnswer((_) async => SettingModel(isDarkTheme: true));
 
         final emittedStates = <SettingModel>[];
@@ -56,13 +65,13 @@ void main() {
         // assert
         expect(emittedStates.length, equals(1));
         expect(emittedStates.first.isDarkTheme, isTrue);
-        verify(mockSettingRepository.readTheme()).called(1);
+        verify(() => mockSettingRepository.readTheme()).called(1);
       });
 
       test('should emit SettingModel with isDarkTheme false '
           'when repository returns isDarkTheme false', () async {
         // arrange
-        when(mockSettingRepository.readTheme())
+        when(() => mockSettingRepository.readTheme())
             .thenAnswer((_) async => SettingModel(isDarkTheme: false));
 
         final emittedStates = <SettingModel>[];
@@ -77,7 +86,7 @@ void main() {
 
       test('should notify listeners once when getTheme completes', () async {
         // arrange
-        when(mockSettingRepository.readTheme())
+        when(() => mockSettingRepository.readTheme())
             .thenAnswer((_) async => SettingModel(isDarkTheme: true));
 
         int notifyCount = 0;
@@ -92,7 +101,7 @@ void main() {
 
       test('should propagate exception thrown by repository', () async {
         // arrange
-        when(mockSettingRepository.readTheme())
+        when(() => mockSettingRepository.readTheme())
             .thenThrow(Exception('SettingRepository: Storage failure'));
 
         // act & assert
@@ -109,8 +118,8 @@ void main() {
           'and call repository.updateTheme with true', () async {
         // arrange
         when(
-          mockSettingRepository.updateTheme(
-            isDarkTheme: anyNamed('isDarkTheme'),
+          () => mockSettingRepository.updateTheme(
+            isDarkTheme: any(named: 'isDarkTheme'),
           ),
         ).thenAnswer((_) async {
           return;
@@ -125,15 +134,15 @@ void main() {
         // assert
         expect(emittedStates.length, equals(1));
         expect(emittedStates.first.isDarkTheme, isTrue);
-        verify(mockSettingRepository.updateTheme(isDarkTheme: true)).called(1);
+        verify(() => mockSettingRepository.updateTheme(isDarkTheme: true)).called(1);
       });
 
       test('should emit SettingModel with isDarkTheme false '
           'and call repository.updateTheme with false', () async {
         // arrange
         when(
-          mockSettingRepository.updateTheme(
-            isDarkTheme: anyNamed('isDarkTheme'),
+          () => mockSettingRepository.updateTheme(
+            isDarkTheme: any(named: 'isDarkTheme'),
           ),
         ).thenAnswer((_) async {
           return;
@@ -147,17 +156,17 @@ void main() {
 
         // assert
         expect(emittedStates.first.isDarkTheme, isFalse);
-        verify(mockSettingRepository.updateTheme(isDarkTheme: false)).called(1);
+        verify(() => mockSettingRepository.updateTheme(isDarkTheme: false)).called(1);
       });
 
       test('should preserve other SettingModel fields when toggling theme '
           'via copyWith', () async {
         // arrange — simulate a prior state via getTheme
-        when(mockSettingRepository.readTheme())
+        when(() => mockSettingRepository.readTheme())
             .thenAnswer((_) async => SettingModel(isDarkTheme: false));
         when(
-          mockSettingRepository.updateTheme(
-            isDarkTheme: anyNamed('isDarkTheme'),
+          () => mockSettingRepository.updateTheme(
+            isDarkTheme: any(named: 'isDarkTheme'),
           ),
         ).thenAnswer((_) async {
           return;
@@ -177,8 +186,8 @@ void main() {
         () async {
           // arrange
           when(
-            mockSettingRepository.updateTheme(
-              isDarkTheme: anyNamed('isDarkTheme'),
+            () => mockSettingRepository.updateTheme(
+              isDarkTheme: any(named: 'isDarkTheme'),
             ),
           ).thenAnswer((_) async {
             return;
@@ -200,8 +209,8 @@ void main() {
         () async {
           // arrange
           when(
-            mockSettingRepository.updateTheme(
-              isDarkTheme: anyNamed('isDarkTheme'),
+            () => mockSettingRepository.updateTheme(
+              isDarkTheme: any(named: 'isDarkTheme'),
             ),
           ).thenThrow(Exception('Write failure'));
 
@@ -221,8 +230,8 @@ void main() {
       test('should reflect correct state after multiple sequential changeTheme calls', () async {
         // arrange
         when(
-          mockSettingRepository.updateTheme(
-            isDarkTheme: anyNamed('isDarkTheme'),
+          () => mockSettingRepository.updateTheme(
+            isDarkTheme: any(named: 'isDarkTheme'),
           ),
         ).thenAnswer((_) async {
           return;
@@ -236,8 +245,8 @@ void main() {
         expect(viewModel.state.isDarkTheme, isFalse);
 
         verify(
-          mockSettingRepository.updateTheme(
-            isDarkTheme: anyNamed('isDarkTheme'),
+          () => mockSettingRepository.updateTheme(
+            isDarkTheme: any(named: 'isDarkTheme'),
           ),
         ).called(2);
       });
@@ -246,14 +255,14 @@ void main() {
       test('delegates url to settingRepository', () async {
         // arrange
         final url = Uri.parse('https://github.com/william-franco');
-        when(mockSettingRepository.openUrl(url: anyNamed('url')))
+        when(() => mockSettingRepository.openUrl(url: any(named: 'url')))
             .thenAnswer((_) async {});
 
         // act
         await viewModel.openUrl(url: url);
 
         // assert
-        verify(mockSettingRepository.openUrl(url: url)).called(1);
+        verify(() => mockSettingRepository.openUrl(url: url)).called(1);
       });
     });
   });

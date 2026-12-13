@@ -1,11 +1,22 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/mockito.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:provider_mvvm_example/src/features/settings/models/setting_model.dart';
 import 'package:provider_mvvm_example/src/features/settings/repositories/setting_repository.dart';
 
-import '../setting_mocks.mocks.dart';
+import 'package:provider_mvvm_example/src/common/services/storage_service.dart';
+import 'package:provider_mvvm_example/src/common/services/url_launcher_service.dart';
+
+class MockStorageService extends Mock implements StorageService {}
+class MockSettingRepository extends Mock implements SettingRepository {}
+class MockUrlLauncherService extends Mock implements UrlLauncherService {}
+
+
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(Uri.parse('https://example.com'));
+  });
+
   group('SettingRepository Test', () {
     late MockStorageService mockStorageService;
     late MockUrlLauncherService mockUrlLauncherService;
@@ -28,7 +39,7 @@ void main() {
       test('should return SettingModel with isDarkTheme true '
           'when storage returns true', () async {
         // arrange
-        when(mockStorageService.getBoolValue(key: anyNamed('key')))
+        when(() => mockStorageService.getBoolValue(key: any(named: 'key')))
             .thenAnswer((_) async => true);
 
         // act
@@ -37,13 +48,13 @@ void main() {
         // assert
         expect(result, isA<SettingModel>());
         expect(result.isDarkTheme, isTrue);
-        verify(mockStorageService.getBoolValue(key: anyNamed('key'))).called(1);
+        verify(() => mockStorageService.getBoolValue(key: any(named: 'key'))).called(1);
       });
 
       test('should return SettingModel with isDarkTheme false '
           'when storage returns false', () async {
         // arrange
-        when(mockStorageService.getBoolValue(key: anyNamed('key')))
+        when(() => mockStorageService.getBoolValue(key: any(named: 'key')))
             .thenAnswer((_) async => false);
 
         // act
@@ -56,7 +67,7 @@ void main() {
       test('should return SettingModel with isDarkTheme false '
           'when storage returns null (key not set)', () async {
         // arrange
-        when(mockStorageService.getBoolValue(key: anyNamed('key')))
+        when(() => mockStorageService.getBoolValue(key: any(named: 'key')))
             .thenAnswer((_) async => null);
 
         // act
@@ -68,7 +79,7 @@ void main() {
 
       test('should throw Exception when storage throws', () async {
         // arrange
-        when(mockStorageService.getBoolValue(key: anyNamed('key')))
+        when(() => mockStorageService.getBoolValue(key: any(named: 'key')))
             .thenThrow(Exception('Storage failure'));
 
         // act & assert
@@ -93,9 +104,9 @@ void main() {
         () async {
           // arrange
           when(
-            mockStorageService.setBoolValue(
-              key: anyNamed('key'),
-              value: anyNamed('value'),
+            () => mockStorageService.setBoolValue(
+              key: any(named: 'key'),
+              value: any(named: 'value'),
             ),
           ).thenAnswer((_) async {
             return;
@@ -106,7 +117,7 @@ void main() {
 
           // assert
           verify(
-            mockStorageService.setBoolValue(key: anyNamed('key'), value: true),
+            () => mockStorageService.setBoolValue(key: any(named: 'key'), value: true),
           ).called(1);
         },
       );
@@ -116,9 +127,9 @@ void main() {
         () async {
           // arrange
           when(
-            mockStorageService.setBoolValue(
-              key: anyNamed('key'),
-              value: anyNamed('value'),
+            () => mockStorageService.setBoolValue(
+              key: any(named: 'key'),
+              value: any(named: 'value'),
             ),
           ).thenAnswer((_) async {
             return;
@@ -129,7 +140,7 @@ void main() {
 
           // assert
           verify(
-            mockStorageService.setBoolValue(key: anyNamed('key'), value: false),
+            () => mockStorageService.setBoolValue(key: any(named: 'key'), value: false),
           ).called(1);
         },
       );
@@ -139,9 +150,9 @@ void main() {
         () async {
           // arrange
           when(
-            mockStorageService.setBoolValue(
-              key: anyNamed('key'),
-              value: anyNamed('value'),
+            () => mockStorageService.setBoolValue(
+              key: any(named: 'key'),
+              value: any(named: 'value'),
             ),
           ).thenThrow(Exception('Write failure'));
 
@@ -160,9 +171,9 @@ void main() {
       test('should complete without returning a value on success', () async {
         // arrange
         when(
-          mockStorageService.setBoolValue(
-            key: anyNamed('key'),
-            value: anyNamed('value'),
+          () => mockStorageService.setBoolValue(
+            key: any(named: 'key'),
+            value: any(named: 'value'),
           ),
         ).thenAnswer((_) async {
           return;
@@ -176,19 +187,19 @@ void main() {
       test('delegates url to urlLauncherService', () async {
         // arrange
         final url = Uri.parse('https://github.com/william-franco');
-        when(mockUrlLauncherService.openUrl(url: anyNamed('url')))
+        when(() => mockUrlLauncherService.openUrl(url: any(named: 'url')))
             .thenAnswer((_) async {});
 
         // act
         await repository.openUrl(url: url);
 
         // assert
-        verify(mockUrlLauncherService.openUrl(url: url)).called(1);
+        verify(() => mockUrlLauncherService.openUrl(url: url)).called(1);
       });
 
       test('throws when urlLauncherService throws', () async {
         // arrange
-        when(mockUrlLauncherService.openUrl(url: anyNamed('url')))
+        when(() => mockUrlLauncherService.openUrl(url: any(named: 'url')))
             .thenThrow(Exception('Launch failure'));
 
         // act & assert

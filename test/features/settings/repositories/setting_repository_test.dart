@@ -7,10 +7,10 @@ import 'package:provider_mvvm_example/src/common/services/storage_service.dart';
 import 'package:provider_mvvm_example/src/common/services/url_launcher_service.dart';
 
 class MockStorageService extends Mock implements StorageService {}
+
 class MockSettingRepository extends Mock implements SettingRepository {}
+
 class MockUrlLauncherService extends Mock implements UrlLauncherService {}
-
-
 
 void main() {
   setUpAll(() {
@@ -48,7 +48,8 @@ void main() {
         // assert
         expect(result, isA<SettingModel>());
         expect(result.isDarkTheme, isTrue);
-        verify(() => mockStorageService.getBoolValue(key: any(named: 'key'))).called(1);
+        verify(() => mockStorageService.getBoolValue(key: any(named: 'key')))
+            .called(1);
       });
 
       test('should return SettingModel with isDarkTheme false '
@@ -117,7 +118,10 @@ void main() {
 
           // assert
           verify(
-            () => mockStorageService.setBoolValue(key: any(named: 'key'), value: true),
+            () => mockStorageService.setBoolValue(
+              key: any(named: 'key'),
+              value: true,
+            ),
           ).called(1);
         },
       );
@@ -140,7 +144,10 @@ void main() {
 
           // assert
           verify(
-            () => mockStorageService.setBoolValue(key: any(named: 'key'), value: false),
+            () => mockStorageService.setBoolValue(
+              key: any(named: 'key'),
+              value: false,
+            ),
           ).called(1);
         },
       );

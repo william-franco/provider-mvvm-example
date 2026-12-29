@@ -8,10 +8,10 @@ import 'package:provider_mvvm_example/src/common/services/url_launcher_service.d
 import 'package:provider_mvvm_example/src/features/settings/repositories/setting_repository.dart';
 
 class MockStorageService extends Mock implements StorageService {}
+
 class MockSettingRepository extends Mock implements SettingRepository {}
+
 class MockUrlLauncherService extends Mock implements UrlLauncherService {}
-
-
 
 void main() {
   group('SettingViewModel Test', () {
@@ -134,7 +134,8 @@ void main() {
         // assert
         expect(emittedStates.length, equals(1));
         expect(emittedStates.first.isDarkTheme, isTrue);
-        verify(() => mockSettingRepository.updateTheme(isDarkTheme: true)).called(1);
+        verify(() => mockSettingRepository.updateTheme(isDarkTheme: true))
+            .called(1);
       });
 
       test('should emit SettingModel with isDarkTheme false '
@@ -156,7 +157,8 @@ void main() {
 
         // assert
         expect(emittedStates.first.isDarkTheme, isFalse);
-        verify(() => mockSettingRepository.updateTheme(isDarkTheme: false)).called(1);
+        verify(() => mockSettingRepository.updateTheme(isDarkTheme: false))
+            .called(1);
       });
 
       test('should preserve other SettingModel fields when toggling theme '

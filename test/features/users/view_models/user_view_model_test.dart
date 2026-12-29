@@ -11,10 +11,10 @@ import 'package:provider_mvvm_example/src/common/services/connection_service.dar
 import 'package:provider_mvvm_example/src/common/services/http_service.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockUserRepository extends Mock implements UserRepository {}
-
-
 
 void main() {
   group('UserViewModel Test', () {

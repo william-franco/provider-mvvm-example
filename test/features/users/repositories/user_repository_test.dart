@@ -9,10 +9,10 @@ import 'package:provider_mvvm_example/src/common/services/connection_service.dar
 import 'package:provider_mvvm_example/src/common/services/http_service.dart';
 
 class MockConnectionService extends Mock implements ConnectionService {}
+
 class MockHttpService extends Mock implements HttpService {}
+
 class MockUserRepository extends Mock implements UserRepository {}
-
-
 
 void main() {
   group('UserRepository Test', () {
@@ -66,13 +66,15 @@ void main() {
       test('should return SuccessResult with a list of UserModel '
           'when device is connected and API returns 200', () async {
         // arrange
-        when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-          return;
-        });
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async {
+              return;
+            });
         when(() => mockConnectionService.isConnected).thenReturn(true);
-        when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-          (_) async => (statusCode: 200, data: tUserJson, error: null),
-        );
+        when(() => mockHttpService.getData(path: any(named: 'path')))
+            .thenAnswer(
+              (_) async => (statusCode: 200, data: tUserJson, error: null),
+            );
 
         // act
         final result = await repository.findAllUsers();
@@ -86,7 +88,8 @@ void main() {
         expect(users.first.name, equals(tUsers.first.name));
         verify(() => mockConnectionService.checkConnection()).called(1);
         verify(() => mockConnectionService.isConnected).called(1);
-        verify(() => mockHttpService.getData(path: any(named: 'path'))).called(1);
+        verify(() => mockHttpService.getData(path: any(named: 'path')))
+            .called(1);
       });
 
       // -------------------------------------------------------------------------
@@ -95,9 +98,10 @@ void main() {
 
       test('should return ErrorResult when device is not connected', () async {
         // arrange
-        when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-          return;
-        });
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async {
+              return;
+            });
         when(() => mockConnectionService.isConnected).thenReturn(false);
 
         // act
@@ -119,11 +123,14 @@ void main() {
         'should return ErrorResult when API returns a non-200 status code',
         () async {
           // arrange
-          when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-            return;
-          });
+          when(() => mockConnectionService.checkConnection())
+              .thenAnswer((_) async {
+                return;
+              });
           when(() => mockConnectionService.isConnected).thenReturn(true);
-          when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
+          when(
+            () => mockHttpService.getData(path: any(named: 'path')),
+          ).thenAnswer(
             (_) async =>
                 (statusCode: 500, data: null, error: 'Internal Server Error'),
           );
@@ -147,9 +154,10 @@ void main() {
         'should return ErrorResult when API returns 200 but data is null',
         () async {
           // arrange
-          when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-            return;
-          });
+          when(() => mockConnectionService.checkConnection())
+              .thenAnswer((_) async {
+                return;
+              });
           when(() => mockConnectionService.isConnected).thenReturn(true);
           when(
             () => mockHttpService.getData(path: any(named: 'path')),
@@ -193,13 +201,15 @@ void main() {
         'should allow fold to extract the user list on SuccessResult',
         () async {
           // arrange
-          when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-            return;
-          });
+          when(() => mockConnectionService.checkConnection())
+              .thenAnswer((_) async {
+                return;
+              });
           when(() => mockConnectionService.isConnected).thenReturn(true);
-          when(() => mockHttpService.getData(path: any(named: 'path'))).thenAnswer(
-            (_) async => (statusCode: 200, data: tUserJson, error: null),
-          );
+          when(() => mockHttpService.getData(path: any(named: 'path')))
+              .thenAnswer(
+                (_) async => (statusCode: 200, data: tUserJson, error: null),
+              );
 
           // act
           final result = await repository.findAllUsers();
@@ -216,9 +226,10 @@ void main() {
 
       test('should allow fold to return empty list on ErrorResult', () async {
         // arrange
-        when(() => mockConnectionService.checkConnection()).thenAnswer((_) async {
-          return;
-        });
+        when(() => mockConnectionService.checkConnection())
+            .thenAnswer((_) async {
+              return;
+            });
         when(() => mockConnectionService.isConnected).thenReturn(false);
 
         // act
